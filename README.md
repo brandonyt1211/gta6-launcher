@@ -2,6 +2,9 @@
 
 Lanzador de escritorio para Windows que descarga, compila y ejecuta los proyectos comunitarios de emulación / compatibilidad de Xbox Series en PC, **ordenados en vivo por su % de avance en [PortWatch VI](https://portwatch-vi.xyz/)**.
 
+> [!IMPORTANT]
+> **Esto es un instalador y lanzador de emuladores, no incluye el juego.** Antes de usarlo necesitas tener **los archivos de la versión de Xbox de GTA VI ya instalados/extraídos** en tu PC. El lanzador solo descarga y compila los emuladores; luego tú le indicas la carpeta donde está el juego.
+
 ![Captura del lanzador](docs/screenshot.png)
 
 ## Características
@@ -14,10 +17,15 @@ Lanzador de escritorio para Windows que descarga, compila y ejecuta los proyecto
 
 ## Requisitos
 
+- **Los archivos de GTA VI de Xbox ya instalados/extraídos en tu PC** (obligatorio: el lanzador no los incluye ni los descarga).
 - Windows 10/11
-- Python 3.10 o superior
+- Python 3.10 o superior (solo si lo ejecutas desde el código; el `.exe` de [Releases](../../releases) no lo necesita)
 
 ## Uso
+
+**Opción fácil:** descarga `Xbox_PC_Launcher.exe` desde [Releases](../../releases), ponlo en una carpeta propia y ábrelo.
+
+**Desde el código:**
 
 ```powershell
 pip install -r requirements.txt
@@ -25,7 +33,7 @@ python xbox_pc_launcher.py
 ```
 
 1. En la pestaña **Instalar**, instala los requisitos que falten.
-2. Selecciona la carpeta del juego (tu propia copia).
+2. Pulsa **Cambiar** en *Carpeta del juego* y selecciona la carpeta donde tienes instalados los archivos de GTA VI de Xbox.
 3. En **Jugar**, pulsa *Jugar con …* en el emulador que prefieras.
 
 Haz clic en el % de una tarjeta para fijarlo a mano (déjalo vacío para volver al valor de PortWatch).
@@ -34,9 +42,9 @@ Haz clic en el % de una tarjeta para fijarlo a mano (déjalo vacío para volver 
 
 ```powershell
 pip install pyinstaller
-pyinstaller XboxPCLauncher.spec
+pyinstaller Xbox_PC_Launcher.spec
 ```
 
 ## Aviso
 
-Este lanzador no incluye ni descarga archivos de ningún juego. Solo gestiona proyectos de código abierto de terceros alojados en GitHub; cada uno tiene su propia licencia. Usa únicamente copias de juegos que te pertenezcan legalmente.
+Este lanzador no incluye ni descarga archivos de ningún juego: debes tener tu propia copia de GTA VI de Xbox instalada previamente. Solo gestiona proyectos de código abierto de terceros alojados en GitHub; cada uno tiene su propia licencia. Usa únicamente copias de juegos que te pertenezcan legalmente.
