@@ -1,0 +1,23 @@
+# Configuración y datos locales (contienen rutas de tu PC)
+launcher_config.json
+versions_meta.json
+logs_*.txt
+
+# Emuladores clonados/compilados y caché de ejecución
+emulators/
+runtime_data/
+
+# Builds de PyInstaller
+build/
+dist/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
