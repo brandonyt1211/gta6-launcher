@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xbox PC Launcher</title>
+  <meta name="description" content="Lanzador gratuito y de código abierto para Windows que instala, compila y abre los emuladores comunitarios de Xbox Series en PC, ordenados en vivo por su % de avance en PortWatch VI.">
+  <meta property="og:title" content="Xbox PC Launcher">
+  <meta property="og:description" content="Instala, compila y abre los emuladores de Xbox Series en PC, ordenados en vivo por PortWatch VI.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="media/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#090a0f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ec4899'/%3E%3Cstop offset='1' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M12 9l11 7-11 7z' fill='%23fef08a'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #090a0f;
+      --bg-2: #0d0f17;
+      --card: #11131d;
+      --card-hover: #161926;
+      --border: #1f2335;
+      --text: #f8fafc;
+      --text-2: #94a3b8;
+      --muted: #64748b;
+      --accent: #8b5cf6;
+      --accent-2: #a78bfa;
+      --pink: #ec4899;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --green-2: #4ade80;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --radius: 18px;
+      --wrap: 1120px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; }
+    .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 20px; }
+    @media (max-width: 600px) { .wrap { padding: 0 16px; } }
+
+    /* ---------- Fondo con resplandores ---------- */
+    .glow {
+      position: fixed; left: 0; top: 0; width: 100%; height: 100vh; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(40vw 40vw at 15% 10%, rgba(139, 92, 246, .22), transparent 60%),
+        radial-gradient(35vw 35vw at 90% 80%, rgba(236, 72, 153, .16), transparent 60%);
+    }
+
+    /* ---------- Navegación ---------- */
+    .nav {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: rgba(9, 10, 15, .72);
+      border-bottom: 1px solid rgba(31, 35, 53, .7);
+    }
+    .nav-inner { display: flex; align-items: center; gap: 24px; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; text-decoration: none; letter-spacing: -.01em; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--pink), var(--accent), var(--blue));
+    }
+    .brand-mark svg { width: 14px; height: 14px; }
+    .nav-links { display: flex; gap: 22px; margin-left: auto; }
+    .nav-links a { color: var(--text-2); text-decoration: none; font-size: 15px; font-weight: 600; }
+    .nav-links a:hover { color: var(--text); }
+    @media (max-width: 760px) { .nav-links { display: none; } .nav .btn { margin-left: auto; } }
+
+    /* ---------- Botones ---------- */
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px; justify-content: center;
+      padding: 13px 22px; border-radius: 12px; font-weight: 700; font-size: 16px;
+      text-decoration: none; border: 1px solid transparent; cursor: pointer;
+      transition: transform .15s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+    .btn-play { background: var(--green); color: #04130d; box-shadow: 0 10px 30px -10px rgba(16, 185, 129, .6); }
+    .btn-play:hover { background: #059669; }
+    .btn-ghost { background: #181b28; color: var(--text); border-color: #2a3047; }
+    .btn-ghost:hover { background: #23283b; }
+    .btn-sm { padding: 8px 14px; font-size: 14px; border-radius: 10px; }
+    .btn svg { width: 18px; height: 18px; flex: none; }
+
+    /* ---------- Hero ---------- */
+    .hero { padding: 72px 0 40px; }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
+    @media (max-width: 920px) { .hero-grid { grid-template-columns: 1fr; gap: 36px; } .hero { padding-top: 48px; } }
+    .kicker {
+      display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap;
+      font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-2);
+    }
+    .kicker .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--muted); }
+    h1 {
+      font-size: clamp(36px, 5.4vw, 60px); line-height: 1.05; margin: 14px 0 18px;
+      letter-spacing: -.03em; font-weight: 800;
+    }
+    .grad-text {
+      background: linear-gradient(90deg, var(--pink), var(--accent), var(--blue), var(--green), var(--pink));
+      background-size: 300% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: slide 10s linear infinite;
+    }
+    @keyframes slide { to { background-position: 300% 0; } }
+    .lead { font-size: 19px; color: var(--text-2); max-width: 560px; margin: 0 0 28px; }
+    .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+    .meta { margin-top: 16px; font-size: 14px; color: var(--muted); }
+
+    .hero-shot { position: relative; }
+    .hero-shot::before {
+      content: ""; position: absolute; inset: -18px; border-radius: 30px; z-index: -1;
+      background: linear-gradient(135deg, var(--pink), var(--accent), var(--blue), var(--green));
+      background-size: 300% 300%; filter: blur(38px); opacity: .45;
+      animation: pulse 8s ease-in-out infinite alternate;
+    }
+    @keyframes pulse { 0% { background-position: 0 50%; } 100% { background-position: 100% 50%; } }
+    .hero-shot img {
+      display: block; width: 100%; max-width: 470px; margin: 0 auto; height: auto;
+      border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7);
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float { 50% { transform: translateY(-10px); } }
+
+    /* ---------- Aviso ---------- */
+    .notice {
+      display: flex; gap: 16px; align-items: flex-start;
+      margin: 8px 0 0; padding: 18px 20px; border-radius: var(--radius);
+      background: rgba(251, 191, 36, .08); border: 1px solid rgba(251, 191, 36, .4);
+    }
+    .notice-icon {
+      flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--amber); color: #1a1405; font-weight: 900; font-size: 20px;
+    }
+    .notice strong { color: #fde68a; }
+    .notice p { margin: 2px 0 0; color: #e2e8f0; }
+
+    /* ---------- Secciones ---------- */
+    section { padding: 72px 0; }
+    .sec-head { max-width: 680px; margin-bottom: 36px; }
+    .sec-kicker { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+    h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.15; margin: 8px 0 12px; letter-spacing: -.02em; }
+    .sec-head p { color: var(--text-2); margin: 0; font-size: 17px; }
+
+    /* ---------- Video ---------- */
+    .video-card {
+      border-radius: 22px; overflow: hidden; border: 1px solid var(--border);
+      background: #000; box-shadow: 0 30px 80px -30px rgba(139, 92, 246, .45);
+    }
+    .video-card video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
+    .chapters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .chapters button {
+      font: inherit; font-size: 14px; font-weight: 600; color: var(--text-2);
+      background: var(--card); border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 14px; cursor: pointer; transition: color .2s, border-color .2s, background .2s;
+    }
+    .chapters button:hover, .chapters button.on { color: var(--text); border-color: var(--accent); background: #1d1b36; }
+    .chapters b { color: var(--accent-2); font-weight: 700; margin-right: 6px; font-variant-numeric: tabular-nums; }
+
+    /* ---------- Ranking en vivo ---------- */
+    .live { display: grid; grid-template-columns: .9fr 1.1fr; gap: 40px; align-items: start; }
+    @media (max-width: 920px) { .live { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px;
+    }
+    .panel-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 14px; color: var(--text-2); }
+    .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green-2); box-shadow: 0 0 0 0 rgba(74, 222, 128, .6); animation: ping 1.8s infinite; }
+    @keyframes ping { 70% { box-shadow: 0 0 0 9px rgba(74, 222, 128, 0); } 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); } }
+    .panel-top .upd { margin-left: auto; color: var(--muted); font-size: 13px; }
+    .rank-row {
+      display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center;
+      padding: 12px 10px; border-radius: 12px; border-left: 4px solid var(--c, var(--muted));
+      background: var(--bg-2); margin-top: 8px;
+      opacity: 0; transform: translateY(8px); transition: opacity .5s ease, transform .5s ease;
+    }
+    .rank-row.in { opacity: 1; transform: none; }
+    .rank-no {
+      font-weight: 800; font-size: 14px; text-align: center; padding: 3px 0; border-radius: 8px;
+      background: #181b28; color: var(--text-2);
+    }
+    .rank-row:nth-child(2) .rank-no { background: #2b2210; color: var(--amber); }
+    .rank-row:nth-child(3) .rank-no { background: #1f2330; color: #e2e8f0; }
+    .rank-row:nth-child(4) .rank-no { background: #2a1a0e; color: #f59e0b; }
+    .rank-name { font-weight: 700; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; min-width: 0; }
+    .rank-name span.n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chip { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #181b28; color: var(--text-2); white-space: nowrap; }
+    .chip.nuked { background: #2a1215; color: #fca5a5; }
+    .bar { grid-column: 2 / 3; height: 7px; border-radius: 4px; background: #1a1e2c; overflow: hidden; margin-top: 2px; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--c, var(--accent)); border-radius: 4px; transition: width 1.1s cubic-bezier(.2, .8, .2, 1); }
+    .rank-pct { font-weight: 800; font-size: 18px; color: var(--c, var(--text)); font-variant-numeric: tabular-nums; grid-row: 1 / 3; grid-column: 3; }
+    .rank-msg { color: var(--muted); font-size: 14px; padding: 16px 4px; }
+    .live-copy p { color: var(--text-2); }
+    .live-copy ul { padding: 0; margin: 18px 0 0; list-style: none; }
+    .live-copy li { display: flex; gap: 12px; margin: 10px 0; color: #e2e8f0; }
+    .live-copy li::before { content: ""; flex: none; width: 10px; height: 10px; margin-top: 8px; border-radius: 3px; background: var(--accent); }
+
+    /* ---------- Funciones ---------- */
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 920px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .card:hover { transform: translateY(-4px); border-color: #3b356b; background: var(--card-hover); }
+    .icon {
+      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 14px;
+      background: color-mix(in srgb, var(--ic) 16%, transparent); color: var(--ic);
+    }
+    .icon svg { width: 22px; height: 22px; }
+    .card h3 { margin: 0 0 6px; font-size: 18px; }
+    .card p { margin: 0; color: var(--text-2); font-size: 15px; }
+
+    /* ---------- Pasos ---------- */
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; counter-reset: s; }
+    @media (max-width: 920px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .steps { grid-template-columns: 1fr; } }
+    .step { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+    .step::before {
+      counter-increment: s; content: counter(s);
+      display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink), var(--accent)); font-weight: 800; margin-bottom: 14px;
+    }
+    .step h3 { margin: 0 0 6px; font-size: 17px; }
+    .step p { margin: 0; color: var(--text-2); font-size: 15px; }
+    kbd, code {
+      font-family: Consolas, "Cascadia Code", ui-monospace, monospace; font-size: .9em;
+      background: #181b28; border: 1px solid #2a3047; border-radius: 6px; padding: 1px 6px; color: #e2e8f0;
+    }
+
+    /* ---------- Descarga ---------- */
+    .download {
+      position: relative; overflow: hidden; border-radius: 26px; padding: 48px 32px; text-align: center;
+      border: 1px solid #3b356b;
+      background: linear-gradient(120deg, rgba(236, 72, 153, .16), rgba(139, 92, 246, .2), rgba(59, 130, 246, .16));
+    }
+    .download h2 { margin-top: 0; }
+    .download p { color: #cbd5e1; max-width: 620px; margin: 0 auto 26px; }
+    .download .cta { justify-content: center; }
+    .req { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 26px; }
+    .req span { font-size: 14px; color: #e2e8f0; background: rgba(9, 10, 15, .5); border: 1px solid #2a3047; padding: 6px 12px; border-radius: 999px; }
+    .req span.must { border-color: rgba(251, 191, 36, .6); color: #fde68a; }
+
+    /* ---------- FAQ ---------- */
+    .faq { max-width: 800px; }
+    details {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px;
+      transition: border-color .2s;
+    }
+    details[open] { border-color: #3b356b; }
+    summary {
+      cursor: pointer; list-style: none; padding: 16px 20px; font-weight: 700; display: flex; justify-content: space-between; gap: 12px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--accent-2); font-size: 22px; line-height: 1; transition: transform .2s; }
+    details[open] summary::after { transform: rotate(45deg); }
+    details p { margin: 0; padding: 0 20px 18px; color: var(--text-2); }
+
+    /* ---------- Pie ---------- */
+    footer { border-top: 1px solid var(--border); padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
+    footer a { color: var(--text-2); }
+
+    /* ---------- Aparición al hacer scroll ---------- */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal, .rank-row { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z" fill="#fef08a"/></svg></span>
+        Xbox PC Launcher
+      </a>
+      <nav class="nav-links" aria-label="Secciones">
+        <a href="#video">Video</a>
+        <a href="#ranking">Ranking</a>
+        <a href="#funciones">Funciones</a>
+        <a href="#instalar">Instalar</a>
+        <a href="#faq">Preguntas</a>
+      </nav>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/brandonyt1211/gta6-launcher" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="kicker">Gratis <span class="dot"></span> Código abierto <span class="dot"></span> Windows 10/11</div>
+          <h1>Los emuladores de Xbox Series en PC, <span class="grad-text">en un solo lanzador</span></h1>
+          <p class="lead">Xbox PC Launcher descarga, compila y abre los emuladores comunitarios por ti, y los ordena en vivo según su % de avance real en PortWatch VI.</p>
+          <div class="cta">
+            <a class="btn btn-play" href="https://github.com/brandonyt1211/gta6-launcher/releases/latest/download/Xbox_PC_Launcher.exe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
+              Descargar .exe
+            </a>
+            <a class="btn btn-ghost" href="#video">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              Ver el tutorial
+            </a>
+          </div>
+          <p class="meta" id="release-meta">Versión estable · no necesita Python</p>
+        </div>
+        <div class="hero-shot">
+          <img src="screenshot.png" width="850" height="940" alt="Captura del lanzador: banner, estadísticas en vivo y la tarjeta del emulador líder con su barra de avance">
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="notice reveal" role="note">
+          <div class="notice-icon" aria-hidden="true">!</div>
+          <div>
+            <strong>Importante: es un instalador de emuladores, no incluye el juego.</strong>
+            <p>Necesitas tener <strong>los archivos de GTA VI de Xbox ya instalados o extraídos</strong> en tu PC antes de usarlo. El lanzador no descarga ningún juego; solo instala los emuladores y luego tú le indicas la carpeta del juego.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIDEO ================= -->
+    <section id="video">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div class="sec-kicker">Tutorial en video</div>
+          <h2>Cómo se instala y cómo funciona, en menos de 3 minutos</h2>
+          <p>Salta directamente a la parte que te interese con los capítulos.</p>
+        </div>
+        <div class="video-card reveal">
+          <video id="tutorial" controls preload="metadata" poster="media/poster.jpg" playsinline>
+            <source src="media/tutorial.mp4" type="video/mp4">
+            Tu navegador no puede reproducir el video. <a href="media/tutorial.mp4">Descárgalo aquí</a>.
+          </video>
+        </div>
+        <div class="chapters reveal" id="chapters" aria-label="Capítulos del video">
+          <button data-t="0"><b>0:00</b>Qué es</button>
+          <button data-t="15"><b>0:15</b>No incluye el juego</button>
+          <button data-t="31"><b>0:31</b>Descarga</button>
+          <button data-t="54"><b>0:54</b>Pantalla principal</button>
+          <button data-t="68"><b>1:08</b>Requisitos</button>
+          <button data-t="85"><b>1:25</b>Carpeta del juego</button>
+          <button data-t="98"><b>1:38</b>Elegir emulador</button>
+          <button data-t="114"><b>1:54</b>Ranking al día</button>
+          <button data-t="124"><b>2:04</b>Añadir emulador</button>
+          <button data-t="137"><b>2:17</b>¡A jugar!</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= RANKING EN VIVO ================= -->
+    <section id="ranking">
+      <div class="wrap live">
+        <div class="live-copy reveal">
+          <div class="sec-kicker">Ranking en vivo</div>
+          <h2>Siempre sabes qué emulador va mejor</h2>
+          <p>El lanzador lee los datos públicos de <a href="https://portwatch-vi.xyz/" target="_blank" rel="noopener">PortWatch VI</a> y calcula el % con la misma fórmula que usa la web. Este ranking se carga ahora mismo, igual que en la app.</p>
+          <ul>
+            <li>Se actualiza al abrir la app, al añadir un repo y cada 30 minutos.</li>
+            <li>Los proyectos que GitHub eliminó aparecen como «retirado».</li>
+            <li>Puedes fijar un % a mano con un clic si un proyecto no está en PortWatch.</li>
+          </ul>
+        </div>
+        <div class="panel reveal" aria-live="polite">
+          <div class="panel-top"><span class="live-dot" aria-hidden="true"></span><strong style="color:var(--text)">Top PortWatch</strong><span class="upd" id="rank-upd">cargando…</span></div>
+          <div id="rank-list"><div class="rank-msg">Consultando PortWatch VI…</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FUNCIONES ================= -->
+    <section id="funciones">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div class="sec-kicker">Funciones</div>
+          <h2>Todo lo que necesitas, sin tocar la consola de comandos</h2>
+        </div>
+        <div class="grid">
+          <article class="card reveal" style="--ic:#a78bfa">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg></div>
+            <h3>Ranking PortWatch en vivo</h3>
+            <p>Los emuladores se ordenan solos por su % de avance real, con su etapa (Playable, Main menu…).</p>
+          </article>
+          <article class="card reveal" style="--ic:#4ade80">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></div>
+            <h3>Descarga y compila solo</h3>
+            <p>Clona cada emulador desde GitHub, lo configura y lo compila con un botón. «Actualizar» trae la última versión.</p>
+          </article>
+          <article class="card reveal" style="--ic:#38bdf8">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/></svg></div>
+            <h3>Añade cualquier repo por URL</h3>
+            <p>¿Salió un emulador nuevo? Pega su enlace de GitHub y el lanzador hace el resto, incluido buscarlo en PortWatch.</p>
+          </article>
+          <article class="card reveal" style="--ic:#fbbf24">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <h3>Modo seguro</h3>
+            <p>Si tu PC se cuelga al jugar, actívalo: va más lento pero no bloquea la tarjeta gráfica.</p>
+          </article>
+          <article class="card reveal" style="--ic:#f472b6">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg></div>
+            <h3>Instalador de requisitos</h3>
+            <p>Detecta e instala Git, Rust, Visual Studio Build Tools, DirectX Shader Compiler, .NET 8 y Vulkan SDK.</p>
+          </article>
+          <article class="card reveal" style="--ic:#10b981">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg></div>
+            <h3>Registro en vivo y 0% de CPU</h3>
+            <p>Ves todo lo que pasa en un registro en color, y mientras juegas el lanzador se oculta y queda en reposo.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CÓMO FUNCIONA ================= -->
+    <section id="instalar">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div class="sec-kicker">Cómo empezar</div>
+          <h2>De cero a jugando en 4 pasos</h2>
+          <p>Antes de nada, ten a mano tu copia de GTA VI de Xbox ya instalada o extraída.</p>
+        </div>
+        <div class="steps">
+          <div class="step reveal">
+            <h3>Descarga el .exe</h3>
+            <p>Baja <code>Xbox_PC_Launcher.exe</code> desde Releases, ponlo en una carpeta propia y ábrelo. Si sale SmartScreen: <em>Más información → Ejecutar de todas formas</em>.</p>
+          </div>
+          <div class="step reveal">
+            <h3>Instala los requisitos</h3>
+            <p>En la pestaña <strong>Instalar</strong>, pulsa <strong>Instalar</strong> en lo que falte y espera a que termine.</p>
+          </div>
+          <div class="step reveal">
+            <h3>Elige la carpeta del juego</h3>
+            <p>Pulsa <strong>Cambiar</strong> y selecciona la carpeta de GTA VI de Xbox. Verás «Juego encontrado» en verde.</p>
+          </div>
+          <div class="step reveal">
+            <h3>Actualiza y juega</h3>
+            <p>En <strong>Jugar</strong>, pulsa <strong>Actualizar</strong> en un emulador para compilarlo y después <strong>Jugar con…</strong></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DESCARGA ================= -->
+    <section>
+      <div class="wrap">
+        <div class="download reveal">
+          <h2>Descárgalo gratis</h2>
+          <p>Un solo archivo, sin instalación y sin Python. El código completo está en GitHub para que cualquiera pueda revisarlo.</p>
+          <div class="cta">
+            <a class="btn btn-play" href="https://github.com/brandonyt1211/gta6-launcher/releases/latest/download/Xbox_PC_Launcher.exe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
+              Descargar Xbox_PC_Launcher.exe
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/brandonyt1211/gta6-launcher/releases" target="_blank" rel="noopener">Todas las versiones</a>
+          </div>
+          <div class="req" aria-label="Requisitos">
+            <span class="must">⚠ GTA VI de Xbox instalado (obligatorio)</span>
+            <span>Windows 10 / 11</span>
+            <span>GPU con DirectX 12 / Vulkan</span>
+            <span>Conexión a internet</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section id="faq">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div class="sec-kicker">Preguntas frecuentes</div>
+          <h2>Dudas comunes</h2>
+        </div>
+        <div class="faq">
+          <details class="reveal">
+            <summary>¿El lanzador incluye o descarga el juego?</summary>
+            <p>No. Es solo un instalador y lanzador de emuladores. Necesitas tener tus propios archivos de GTA VI de Xbox ya instalados o extraídos en tu PC.</p>
+          </details>
+          <details class="reveal">
+            <summary>¿Por qué Windows dice que el archivo puede ser peligroso?</summary>
+            <p>Porque el .exe no está firmado digitalmente (los certificados cuestan dinero). Pulsa «Más información» y «Ejecutar de todas formas». Si prefieres, puedes revisar el código en GitHub y ejecutarlo desde Python.</p>
+          </details>
+          <details class="reveal">
+            <summary>¿De dónde salen los porcentajes?</summary>
+            <p>De los datos públicos de PortWatch VI. El lanzador aplica la misma fórmula que la web: cuenta las etapas alcanzadas (arranca, menú, mundo, jugable) y, a partir de jugable, la historia, los gráficos, los FPS y la estabilidad.</p>
+          </details>
+          <details class="reveal">
+            <summary>¿Qué emulador debería elegir?</summary>
+            <p>Empieza por el primero del ranking que no esté marcado como «retirado» y que sea compatible con tu tarjeta gráfica (algunos están optimizados para AMD o para NVIDIA).</p>
+          </details>
+          <details class="reveal">
+            <summary>Mi PC se cuelga al jugar, ¿qué hago?</summary>
+            <p>Activa el Modo seguro en la tarjeta del emulador. Es más lento, pero evita que la tarjeta gráfica se bloquee. También puedes probar otro emulador del ranking.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Xbox PC Launcher · proyecto comunitario de código abierto. No incluye ni distribuye archivos de ningún juego.</span>
+      <span><a href="https://github.com/brandonyt1211/gta6-launcher" target="_blank" rel="noopener">GitHub</a> · datos de <a href="https://portwatch-vi.xyz/" target="_blank" rel="noopener">PortWatch VI</a></span>
+    </div>
+  </footer>
+
+  <script>
+    // ---------- Aparición al hacer scroll ----------
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+    // ---------- Capítulos del video ----------
+    const video = document.getElementById("tutorial");
+    const chapterBtns = [...document.querySelectorAll("#chapters button")];
+    chapterBtns.forEach((b) => b.addEventListener("click", () => {
+      video.currentTime = +b.dataset.t;
+      video.play().catch(() => {});
+      video.scrollIntoView({ behavior: "smooth", block: "center" });
+    }));
+    video.addEventListener("timeupdate", () => {
+      let cur = chapterBtns[0];
+      for (const b of chapterBtns) if (video.currentTime >= +b.dataset.t) cur = b;
+      chapterBtns.forEach((b) => b.classList.toggle("on", b === cur));
+    });
+
+    // ---------- Versión publicada (API de GitHub) ----------
+    fetch("https://api.github.com/repos/brandonyt1211/gta6-launcher/releases/latest")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((rel) => {
+        if (!rel) return;
+        const exe = (rel.assets || []).find((a) => a.name.endsWith(".exe"));
+        const size = exe ? ` · ${(exe.size / 1048576).toFixed(1)} MB` : "";
+        document.getElementById("release-meta").textContent = `Última versión: ${rel.tag_name}${size} · no necesita Python`;
+      })
+      .catch(() => {});
+
+    // ---------- Ranking PortWatch (misma fórmula que la app y que portwatch-vi.xyz) ----------
+    const TICK = { loads: 10, boots: 20, menu: 30, world: 40, playable: 50, complete: 100 };
+    const LABEL = { groundwork: "Groundwork", loads: "Exe runs", boots: "First frame", menu: "Main menu", world: "In the world", playable: "Playable", complete: "Complete" };
+    const LADDER = ["loads", "boots", "menu", "world", "playable"];
+    const STAB = { unknown: 0, constant: 0, often: 0.25, sometimes: 0.55, rarely: 0.8, stable: 1 };
+    const GW = { loader: 0.2, shaders: 0.28, graphics: 0.32, proven: 0.2 };
+    const clamp01 = (v) => (Number.isFinite(+v) ? Math.min(1, Math.max(0, +v)) : 0);
+    const ladder = (v) => (v === true ? 1 : v === false || v == null ? 0 : clamp01(v));
+
+    function score(e) {
+      const gw = Object.entries(GW).reduce((s, [k, w]) => s + w * clamp01(e.groundwork?.[k]), 0);
+      const g = e.gta || {};
+      let sc = TICK.loads * gw, reached = "groundwork", prev = sc;
+      for (const k of LADDER) {
+        const v = ladder(g[k]);
+        if (v >= 1) { sc = TICK[k]; prev = sc; reached = k; continue; }
+        if (v > 0) sc = Math.max(sc, prev + v * (TICK[k] - prev));
+        break;
+      }
+      const stab = typeof g.stability === "number" ? clamp01(g.stability) : (STAB[g.stability] ?? 0);
+      const q = 0.35 * clamp01(g.story) + 0.25 * clamp01(g.render) + 0.2 * clamp01((+g.fps || 0) / 30) + 0.2 * stab;
+      if (reached === "playable") { sc = 50 + q * 50; if (q >= 1) reached = "complete"; }
+      if (Number.isFinite(e.manualScore)) sc = Math.min(100, Math.max(0, e.manualScore));
+      return { score: Math.round(sc * 10) / 10, stage: LABEL[reached] };
+    }
+
+    const colorFor = (s, nuked) => nuked ? "#f87171" : s >= 75 ? "#22c55e" : s >= 50 ? "#14b8a6" : s >= 30 ? "#3b82f6" : "#64748b";
+    const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function renderRanking(data) {
+      const list = document.getElementById("rank-list");
+      const rows = (data.efforts || [])
+        .filter((e) => e.tier !== "watchlist" && (!e.nuked || e.nuked.keepScore || e.nuked.show))
+        .map((e) => ({ e, ...score(e) }))
+        .sort((a, b) => b.score - a.score || (b.e.stats?.stars || 0) - (a.e.stats?.stars || 0))
+        .slice(0, 6);
+      if (!rows.length) { list.innerHTML = '<div class="rank-msg">PortWatch no devolvió datos ahora mismo.</div>'; return; }
+      list.innerHTML = rows.map((r, i) => {
+        const c = colorFor(r.score, !!r.e.nuked);
+        const chip = r.e.nuked ? '<span class="chip nuked">retirado</span>' : `<span class="chip">${esc(r.stage)}</span>`;
+        return `<div class="rank-row" style="--c:${c}">
+          <div class="rank-no">#${i + 1}</div>
+          <div class="rank-name"><span class="n">${esc(r.e.name || r.e.id)}</span>${chip}</div>
+          <div class="rank-pct" data-v="${r.score}">0.0%</div>
+          <div class="bar"><i data-w="${r.score}"></i></div>
+        </div>`;
+      }).join("");
+      // Aparición escalonada + barras y % animados
+      list.querySelectorAll(".rank-row").forEach((row, i) => setTimeout(() => {
+        row.classList.add("in");
+        row.querySelector(".bar i").style.width = row.querySelector(".bar i").dataset.w + "%";
+        const pct = row.querySelector(".rank-pct"), target = +pct.dataset.v, t0 = performance.now();
+        const tick = (now) => {
+          const t = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - t, 3);
+          pct.textContent = (target * e).toFixed(1) + "%";
+          if (t < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }, 120 * i));
+      if (data.updated) {
+        const d = new Date(data.updated);
+        document.getElementById("rank-upd").textContent = "actualizado " + d.toLocaleString("es", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      }
+    }
+
+    let rankingLoaded = false;
+    function loadRanking() {
+      if (rankingLoaded) return;
+      rankingLoaded = true;
+      fetch("https://portwatch-vi.xyz/data/tracker.json", { cache: "no-store" })
+        .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(renderRanking)
+        .catch(() => {
+          document.getElementById("rank-list").innerHTML = '<div class="rank-msg">No se pudo conectar con PortWatch. Consulta el ranking en <a href="https://portwatch-vi.xyz/" target="_blank" rel="noopener">portwatch-vi.xyz</a>.</div>';
+          document.getElementById("rank-upd").textContent = "sin conexión";
+        });
+    }
+    // Carga el ranking cuando la sección se acerca a la pantalla (así se ve la animación)
+    new IntersectionObserver((en, obs) => { if (en.some((e) => e.isIntersecting)) { loadRanking(); obs.disconnect(); } }, { rootMargin: "200px" })
+      .observe(document.getElementById("ranking"));
+  </script>
+</body>
+</html>

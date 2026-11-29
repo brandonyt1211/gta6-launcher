@@ -21,3 +21,6 @@ venv/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Material del video de YouTube (archivos pesados)
+video_youtube/

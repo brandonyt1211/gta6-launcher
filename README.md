@@ -5,6 +5,8 @@ Lanzador de escritorio para Windows que descarga, compila y ejecuta los proyecto
 > [!IMPORTANT]
 > **Esto es un instalador y lanzador de emuladores, no incluye el juego.** Antes de usarlo necesitas tener **los archivos de la versión de Xbox de GTA VI ya instalados/extraídos** en tu PC. El lanzador solo descarga y compila los emuladores; luego tú le indicas la carpeta donde está el juego.
 
+🌐 **Página web con video tutorial y ranking en vivo:** https://brandonyt1211.github.io/gta6-launcher/
+
 ![Captura del lanzador](docs/screenshot.png)
 
 ## Características
