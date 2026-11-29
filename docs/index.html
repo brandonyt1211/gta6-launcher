@@ -264,6 +264,20 @@
     details[open] summary::after { transform: rotate(45deg); }
     details p { margin: 0; padding: 0 20px 18px; color: var(--text-2); }
 
+    /* ---------- Comentarios ---------- */
+    .comment-tips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 760px) { .comment-tips { grid-template-columns: 1fr; } }
+    .tip { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; color: var(--text-2); font-size: 14px; }
+    .tip strong { color: var(--text); display: block; margin-bottom: 2px; }
+    .comments-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; min-height: 220px;
+    }
+    @media (max-width: 600px) { .comments-box { padding: 12px; } }
+    .comments-loading { color: var(--muted); padding: 30px 0; text-align: center; }
+    .comments-foot { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
+    .comments-foot a { color: var(--text-2); }
+
     /* ---------- Pie ---------- */
     footer { border-top: 1px solid var(--border); padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
     footer .wrap { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
@@ -293,6 +307,7 @@
         <a href="#funciones">Funciones</a>
         <a href="#instalar">Instalar</a>
         <a href="#faq">Preguntas</a>
+        <a href="#comentarios">Comentarios</a>
       </nav>
       <a class="btn btn-ghost btn-sm" href="https://github.com/brandonyt1211/gta6-launcher" target="_blank" rel="noopener">
         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -508,7 +523,31 @@
             <summary>Mi PC se cuelga al jugar, ¿qué hago?</summary>
             <p>Activa el Modo seguro en la tarjeta del emulador. Es más lento, pero evita que la tarjeta gráfica se bloquee. También puedes probar otro emulador del ranking.</p>
           </details>
+          <details class="reveal">
+            <summary>¿Dónde pido ayuda si algo no funciona?</summary>
+            <p>Abajo, en <a href="#comentarios">Comentarios y soporte</a>: inicia sesión con GitHub y cuéntanos tu problema. Te responderemos ahí mismo.</p>
+          </details>
         </div>
+      </div>
+    </section>
+
+    <!-- ================= COMENTARIOS (giscus · GitHub Discussions) ================= -->
+    <section id="comentarios">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div class="sec-kicker">Comunidad</div>
+          <h2>Comentarios y soporte</h2>
+          <p>Inicia sesión con tu cuenta de GitHub para comentar, preguntar o reportar un problema. Las respuestas llegan aquí mismo y también recibirás un aviso en GitHub.</p>
+        </div>
+        <div class="comment-tips reveal">
+          <div class="tip"><strong>¿Algo falla?</strong> Di qué emulador usas, tu tarjeta gráfica (NVIDIA / AMD) y qué pasó.</div>
+          <div class="tip"><strong>Adjunta el registro:</strong> botón «Log …» del emulador en la pestaña Jugar. Copia las últimas líneas.</div>
+          <div class="tip"><strong>Sé amable:</strong> no compartas enlaces de descarga del juego; esos comentarios se borran.</div>
+        </div>
+        <div class="comments-box reveal">
+          <div id="giscus-slot" class="comments-loading">Cargando comentarios…</div>
+        </div>
+        <p class="comments-foot">Los comentarios se guardan en <a href="https://github.com/brandonyt1211/gta6-launcher/discussions" target="_blank" rel="noopener">GitHub Discussions</a> del proyecto.</p>
       </div>
     </section>
   </main>
@@ -629,6 +668,38 @@
           document.getElementById("rank-upd").textContent = "sin conexión";
         });
     }
+    // ---------- Comentarios con giscus (se cargan al acercarse a la sección) ----------
+    function loadComments() {
+      const slot = document.getElementById("giscus-slot");
+      const s = document.createElement("script");
+      s.src = "https://giscus.app/client.js";
+      const cfg = {
+        repo: "brandonyt1211/gta6-launcher",
+        "repo-id": "R_kgDOV_tOcw",
+        category: "Announcements",
+        "category-id": "DIC_kwDOV_tOc84DMNaO",
+        mapping: "specific",
+        term: "Comentarios y soporte · Xbox PC Launcher",
+        strict: "1",
+        "reactions-enabled": "1",
+        "emit-metadata": "0",
+        "input-position": "top",
+        theme: "transparent_dark",
+        lang: "es",
+        loading: "lazy",
+      };
+      for (const [k, v] of Object.entries(cfg)) s.setAttribute("data-" + k, v);
+      s.crossOrigin = "anonymous";
+      s.async = true;
+      s.onerror = () => { slot.textContent = "No se pudieron cargar los comentarios. Puedes comentar directamente en GitHub Discussions."; };
+      slot.classList.remove("comments-loading");
+      slot.textContent = "";
+      slot.className = "giscus";
+      slot.after(s);
+    }
+    new IntersectionObserver((en, obs) => { if (en.some((e) => e.isIntersecting)) { loadComments(); obs.disconnect(); } }, { rootMargin: "400px" })
+      .observe(document.getElementById("comentarios"));
+
     // Carga el ranking cuando la sección se acerca a la pantalla (así se ve la animación)
     new IntersectionObserver((en, obs) => { if (en.some((e) => e.isIntersecting)) { loadRanking(); obs.disconnect(); } }, { rootMargin: "200px" })
       .observe(document.getElementById("ranking"));
