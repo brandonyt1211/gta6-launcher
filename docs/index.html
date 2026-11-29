@@ -361,7 +361,7 @@
       box-shadow: 0 20px 50px -10px rgba(0, 0, 0, .8), 0 0 30px -8px rgba(255, 46, 136, .6);
       transition: transform .35s cubic-bezier(.2, .8, .2, 1);
     }
-    .radio.min { transform: translateY(calc(100% - 44px)); }
+    .radio.min > :not(.radio-head) { display: none !important; }
     @media (max-width: 600px) { .brand-name { font-size: 18px; } }
     .radio-head { display: flex; align-items: center; gap: 10px; }
     .radio-play {
@@ -434,6 +434,55 @@
     .radio-msg { margin: 6px 0 0; min-height: 0; font-size: 12px; color: var(--teal); }
     .radio-msg:empty { display: none; }
 
+    .radio-spotify {
+      display: block; margin-top: 10px; text-align: center; font-size: 12px; font-weight: 800; text-decoration: none;
+      color: #1a0b2e; background: #1ed760; border-radius: 10px; padding: 7px 10px;
+    }
+    .radio-spotify:hover { background: #3be477; }
+
+    /* ---------- Spotify ---------- */
+    .sp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+    @media (max-width: 920px) { .sp-grid { grid-template-columns: 1fr; } }
+    .sp-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .sp-chip {
+      position: relative; font: inherit; text-align: left; cursor: pointer; color: var(--text-2);
+      padding: 12px 12px 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--border);
+      border-left: 4px solid var(--c); transition: transform .15s, box-shadow .2s, background .2s;
+    }
+    .sp-chip:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px var(--c); }
+    .sp-chip:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+    .sp-chip.on { background: color-mix(in srgb, var(--c) 18%, var(--card-solid)); box-shadow: 0 0 22px -6px var(--c); }
+    .sp-chip b { display: block; color: var(--text); font-size: 15px; line-height: 1.25; margin-top: 4px; }
+    .sp-chip.on b { color: var(--c); }
+    .sp-chip small { display: block; font-size: 12px; }
+    .sp-tag { display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .sp-chip.on .sp-tag::before { content: "▶ "; color: var(--c); }
+    .sp-form { margin-top: 18px; }
+    .sp-form label { display: block; font-size: 14px; color: var(--text-2); margin-bottom: 8px; }
+    .sp-row { display: flex; gap: 8px; }
+    .sp-row input {
+      flex: 1; min-width: 0; font: inherit; font-size: 14px; color: var(--text); background: rgba(255, 255, 255, .06);
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px;
+    }
+    .sp-row input:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+    .sp-msg { margin: 10px 0 0; font-size: 14px; color: var(--teal); min-height: 1.2em; }
+    .sp-msg.bad { color: var(--red); }
+    .sp-player { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .sp-top { display: flex; align-items: center; gap: 10px; font-weight: 800; margin-bottom: 12px; }
+    .sp-logo {
+      width: 26px; height: 26px; border-radius: 50%; background: #1ed760; flex: none;
+      background-image: repeating-radial-gradient(circle at 50% 120%, transparent 0 7px, #1a0b2e 7px 9px);
+    }
+    .sp-placeholder {
+      display: grid; place-items: center; gap: 14px; text-align: center; min-height: 300px; padding: 24px; border-radius: 14px;
+      background: linear-gradient(160deg, rgba(30, 215, 96, .12), rgba(255, 46, 136, .1)); border: 1px dashed rgba(255, 255, 255, .18);
+    }
+    .sp-placeholder[hidden], .sp-slot[hidden] { display: none; }
+    .sp-placeholder p { margin: 0; color: var(--text-2); max-width: 340px; }
+    .sp-slot iframe { display: block; border-radius: 12px; border: 0; }
+    .sp-hint { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+    .sp-hint strong { color: var(--text-2); }
+
     /* ---------- Aparición al hacer scroll ---------- */
     .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
     .reveal.in { opacity: 1; transform: none; }
@@ -468,6 +517,7 @@
       </a>
       <nav class="nav-links" aria-label="Secciones">
         <a href="#video">Video</a>
+        <a href="#spotify">Spotify</a>
         <a href="#ranking">Ranking</a>
         <a href="#funciones">Funciones</a>
         <a href="#instalar">Instalar</a>
@@ -550,6 +600,42 @@
           <button data-t="114"><b>1:54</b>Ranking al día</button>
           <button data-t="124"><b>2:04</b>Añadir emulador</button>
           <button data-t="137"><b>2:17</b>¡A jugar!</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SPOTIFY (reproductor oficial) ================= -->
+    <section class="sec" id="spotify">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="kick teal">Música de GTA VI</span>
+          <h2>Las emisoras del juego <em>en Spotify</em></h2>
+          <p>Elige una emisora y solo sonará esa. Se reproduce con el reproductor oficial de Spotify, directamente en tu navegador.</p>
+        </div>
+        <div class="sp-grid">
+          <div class="reveal">
+            <div class="sp-chips" id="sp-chips" role="group" aria-label="Emisoras y playlists de GTA VI"></div>
+            <form class="sp-form" id="sp-form">
+              <label for="sp-input">¿Buscas otra emisora, como La Ola? Pega cualquier enlace de Spotify:</label>
+              <div class="sp-row">
+                <input id="sp-input" type="text" inputmode="url" spellcheck="false" placeholder="https://open.spotify.com/playlist/…" autocomplete="off">
+                <button type="submit" class="btn btn-line btn-sm">Reproducir</button>
+              </div>
+            </form>
+            <p class="sp-msg" id="sp-msg" role="status" aria-live="polite"></p>
+          </div>
+          <div class="sp-player reveal">
+            <div class="sp-top"><span class="sp-logo" aria-hidden="true"></span><span id="sp-now">Emisora elegida</span></div>
+            <div class="sp-placeholder" id="sp-placeholder">
+              <p>El reproductor de Spotify se carga cuando lo pidas (Spotify usa sus propias cookies).</p>
+              <button type="button" class="btn btn-hot" id="sp-start">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                Abrir Spotify aquí
+              </button>
+            </div>
+            <div class="sp-slot" id="sp-slot" hidden></div>
+            <p class="sp-hint">🎧 <strong>Inicia sesión en Spotify</strong> en este navegador (open.spotify.com) para escuchar las canciones completas; sin sesión, Spotify solo deja oír fragmentos de 30 segundos.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -772,10 +858,12 @@
     </div>
     <label class="radio-vol">Vol <input type="range" id="radio-vol" min="0" max="100" value="60" aria-label="Volumen"></label>
     <p class="radio-msg" id="radio-msg" role="status" aria-live="polite"></p>
+    <a class="radio-spotify" href="#spotify">🎧 Escuchar las emisoras de GTA VI en Spotify</a>
     <p class="radio-note">Emisoras integradas: música original compuesta en vivo en tu navegador.</p>
   </aside>
 
   <script src="radio.js"></script>
+  <script src="spotify.js"></script>
   <script>
     // ---------- Aparición al hacer scroll ----------
     const io = new IntersectionObserver((entries) => {

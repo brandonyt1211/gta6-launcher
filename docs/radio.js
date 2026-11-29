@@ -427,6 +427,7 @@
       if (st.custom && player.src && song && song.custom) player.play().catch(() => {});
       else startCurrent();
       staticBurst(0.35);
+      window.dispatchEvent(new Event("pageradio:play")); // p. ej. pausa Spotify
     } else {
       setTimeout(() => { if (!playing) stopCurrent(); }, 600);
     }
@@ -605,6 +606,7 @@
 
   window.PageRadio = {
     duck(on) { ducked = on; applyVol(0.5); },
+    stop() { if (playing) togglePlay(); },
     get playing() { return playing; },
     get current() { return current; },
   };
